@@ -109,7 +109,7 @@ const CARDS = [
  exp:"Tem artigo na frente: “O andar”. O verbo virou substantivo sem mudar a forma, o que é derivação imprópria (mudança de classe).",
  gancho:"Artigo + verbo = substantivo por derivação imprópria."},
 {tag:"Formação de palavras (Eear), O Cortiço",
- texto:"“E todo aquele RETINTIM de ferramentas, e o MARTELAR da forja (...) como de uma aldeia ALARMADA (...)”",
+ texto:"“E todo aquele RETINTIM de ferramentas, e o MARTELAR da forja, e o coro dos que lá em cima brocavam a rocha para lançar-lhe fogo, e a surda zoada ao longe, que vinha do cortiço, como de uma aldeia ALARMADA; tudo dava a ideia de uma atividade feroz, de uma luta de vingança e de ódio.” (Aluísio Azevedo)",
  enun:"As palavras em destaque são formadas, respectivamente, pelos processos de",
  certa:"onomatopeia, derivação imprópria, derivação sufixal.",
  erradas:["onomatopeia, derivação regressiva, derivação prefixal.","derivação prefixal, derivação sufixal, derivação parassintética.","derivação sufixal, derivação imprópria, derivação prefixal e sufixal."],
@@ -131,7 +131,7 @@ const CARDS = [
  gancho:"Mesmo padrão da questão do retintim: sufixo, artigo + verbo, prefixo + sufixo."}
 ];
 
-CARDS.forEach((c,i)=>c.n=i+1);
+CARDS.forEach((c,i)=>{c.n=i+1; c.folha=[5,6,7,8,9,10].includes(i+1);});
 const L = "abcde";
 let fila, idx, acertos, erros;
 const app = document.getElementById("app");
@@ -148,6 +148,7 @@ function mostrar(){
   app.innerHTML = `<div class="card">
     <span class="tag">Questão ${c.n} · ${esc(c.tag)}</span>
     ${c.texto?`<div class="texto">${esc(c.texto)}</div>`:""}
+    ${c.folha?`<div class="texto" style="border-left-color:#3b5bdb">📄 O texto completo (poema, letra ou crônica) está na folha da prova, questão ${c.n}. Leia ele lá antes de responder.</div>`:""}
     <div class="enun">${esc(c.enun)}</div>
     ${alts.map((a,i)=>`<button class="alt" data-a="${i}"><b>${L[i]})</b>${esc(a)}</button>`).join("")}
     <div class="exp" id="exp"></div>
