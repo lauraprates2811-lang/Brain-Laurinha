@@ -131,6 +131,7 @@ const CARDS = [
  gancho:"Mesmo padrão da questão do retintim: sufixo, artigo + verbo, prefixo + sufixo."}
 ];
 
+CARDS.forEach((c,i)=>c.n=i+1);
 const L = "abcde";
 let fila, idx, acertos, erros;
 const app = document.getElementById("app");
@@ -145,7 +146,7 @@ function mostrar(){
   const c = fila[idx];
   const alts = shuffle([c.certa, ...c.erradas]);
   app.innerHTML = `<div class="card">
-    <span class="tag">${esc(c.tag)}</span>
+    <span class="tag">Questão ${c.n} · ${esc(c.tag)}</span>
     ${c.texto?`<div class="texto">${esc(c.texto)}</div>`:""}
     <div class="enun">${esc(c.enun)}</div>
     ${alts.map((a,i)=>`<button class="alt" data-a="${i}"><b>${L[i]})</b>${esc(a)}</button>`).join("")}
@@ -175,7 +176,7 @@ function fim(){
   document.getElementById("prog").textContent = "Rodada concluída";
   app.innerHTML = `<div class="card fim">
     <div>Você acertou</div><div class="big">${acertos} / ${fila.length}</div>
-    ${erros.length ? `<div>Para rever:</div><ul class="lista">${erros.map(c=>`<li><b>${esc(c.tag)}</b>: ${esc(c.gancho)}</li>`).join("")}</ul>` : "<div>Gabaritou! 🎉 Faça mais uma rodada para fixar: as alternativas mudam de ordem.</div>"}
+    ${erros.length ? `<div>Para rever:</div><ul class="lista">${erros.map(c=>`<li><b>Questão ${c.n}</b> (${esc(c.tag)}): ${esc(c.gancho)}</li>`).join("")}</ul>` : "<div>Gabaritou! 🎉 Faça mais uma rodada para fixar: as alternativas mudam de ordem.</div>"}
     <div class="btns" style="justify-content:center">
       ${erros.length?`<button class="main" id="rev">Refazer só as que errei</button>`:""}
       <button class="${erros.length?"sec":"main"}" id="tudo">Nova rodada com tudo</button>
