@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards: prova de Português (07/12)</title>
+<style>
+  :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b6f76;--ok:#1a7f37;--okbg:#e6f4ea;--bad:#c62828;--badbg:#fdecea;--acc:#3b5bdb;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  h1{font-size:20px;margin:0}
+  .prog{color:var(--mute);font-size:15px;white-space:nowrap}
+  .bar{height:6px;background:#e3e0d8;border-radius:3px;overflow:hidden;margin-bottom:18px}
+  .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+  .card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:22px}
+  .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);background:#edf2ff;border-radius:6px;padding:2px 8px;margin-bottom:10px}
+  .texto{background:#faf8f3;border-left:3px solid #d8d2c4;padding:10px 14px;margin:8px 0 14px;font-size:15.5px;white-space:pre-line;color:#33363b}
+  .enun{font-weight:600;margin:6px 0 14px}
+  .alt{display:block;width:100%;text-align:left;border:1.5px solid #ddd8cc;background:#fff;border-radius:10px;padding:11px 14px;margin:8px 0;font:inherit;color:inherit;cursor:pointer}
+  .alt:hover:not(:disabled){border-color:var(--acc)}
+  .alt b{color:var(--mute);margin-right:6px}
+  .alt.ok{border-color:var(--ok);background:var(--okbg)}
+  .alt.bad{border-color:var(--bad);background:var(--badbg)}
+  .alt:disabled{cursor:default}
+  .exp{display:none;margin-top:16px;border-top:1px solid #eee;padding-top:14px}
+  .exp.show{display:block}
+  .veredito{font-weight:700;font-size:18px;margin-bottom:6px}
+  .veredito.ok{color:var(--ok)} .veredito.bad{color:var(--bad)}
+  .resp{font-weight:600;margin:4px 0 10px}
+  .exp p{margin:6px 0}
+  .gancho{background:#fff8e1;border-radius:8px;padding:8px 12px;margin-top:10px}
+  .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  button.main{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+  button.sec{background:#fff;color:var(--ink);border:1.5px solid #ccc;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}
+  .fim{text-align:center}
+  .fim .big{font-size:44px;font-weight:800;margin:8px 0}
+  .lista{text-align:left;margin:14px auto 0;max-width:520px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Flashcards: Português (prova 07/12)</h1><div class="prog" id="prog"></div></header>
+  <div class="bar"><i id="barra"></i></div>
+  <div id="app"></div>
+</div>
+<script>
+const CARDS = [
+{tag:"Machado, Quincas Borba (Uerj)",
+ texto:"“A expressão ‘Conversar com os seus botões’, parecendo simples metáfora, é frase de sentido real e direto. Os botões operam sincronicamente conosco; formam uma espécie de senado, cômodo e barato, que vota sempre as nossas moções.”",
+ enun:"“Conversar com os seus botões” é uma metáfora gasta. No trecho, ela é revitalizada pois passa por um processo de:",
+ certa:"ampliação", erradas:["oposição","restrição","injunção"],
+ exp:"O clichê ganha MAIS sentido: os botões viram um “senado” que vota as nossas moções. A imagem foi esticada, ou seja, ampliada.",
+ gancho:"Botão que vira senado = a metáfora cresceu."},
+{tag:"Tipologias textuais (Ufgd)",
+ enun:"Quanto aos gêneros discursivos e às tipologias textuais (narração, descrição, dissertação, injunção e exposição), assinale a alternativa correta.",
+ certa:"Bula de remédio e receita culinária são gêneros predominantemente injuntivos.",
+ erradas:["Artigo de opinião e resenha crítica são gêneros predominantemente expositivos.","Verbete de dicionário e seminário são gêneros predominantemente injuntivos.","Retrato falado e biografia são gêneros predominantemente expositivos.","Conto de fadas e fábula são gêneros predominantemente argumentativos."],
+ exp:"Injuntivo = texto que manda fazer (“tome 2 comprimidos”, “bata os ovos”). Artigo de opinião é argumentativo; verbete é expositivo; retrato falado é descritivo; biografia, conto e fábula são narrativos.",
+ gancho:"Bula e receita dão ORDENS."},
+{tag:"Poema “Reclame”, de Chacal (Enem PPL)",
+ texto:"se o mundo não vai bem\na seus olhos, use lentes\n... ou transforme o mundo.\nótica olho vivo\nagradece a preferência.",
+ enun:"Nesse poema, o autor preservou, do gênero publicitário, a seguinte característica:",
+ certa:"Emprego da injunção.", erradas:["Extensão do texto.","Apresentação do título.","Disposição das palavras.","Pontuação dos períodos."],
+ exp:"Propaganda manda você fazer algo, com verbos no imperativo: “USE lentes”, “TRANSFORME o mundo”. Isso é injunção.",
+ gancho:"Anúncio manda comprar = injunção (igual à bula e à receita)."},
+{tag:"O Cortiço, de Aluísio Azevedo (Uerj)",
+ enun:"Alguns críticos consideram que o próprio cortiço seria o personagem principal do romance. Essa interpretação pode ser explicada pela METONÍMIA presente na seguinte passagem:",
+ certa:"“Eram cinco horas da manhã e o cortiço acordava, abrindo, não os olhos, mas a sua infinidade de portas e janelas alinhadas.”",
+ erradas:["“quem a encontrasse à missa, na igreja de São João Batista, não seria capaz de desconfiar que ela morava em cortiço.”","“Um tipão, o velho Libório! Ocupava o pior canto do cortiço e andava sempre a farejar os sobejos alheios (...)”","“Lá no cortiço, de portas adentro, podiam esfaquear-se à vontade, que nenhum deles, e muito menos a vítima, seria capaz de apontar o criminoso.”"],
+ exp:"Quem acorda são os MORADORES, mas o texto diz “o cortiço acordava”. O lugar aparece no lugar das pessoas: isso é metonímia. Por isso o cortiço parece um personagem vivo.",
+ gancho:"Procure “o cortiço ACORDAVA”."},
+{tag:"Clarice Lispector (Uerj)",
+ texto:"“Meu erro, no entanto, devia ser o caminho de uma verdade: pois só quando erro é que saio do que conheço e do que entendo.”",
+ enun:"Ao abordar seu processo de escrita, Clarice argumenta que seu erro “devia ser o caminho de uma verdade”. Trata-se de um argumento que pode ser definido como:",
+ certa:"paradoxo.", erradas:["eufemismo.","metonímia.","hipérbole."],
+ exp:"Errar levar à verdade junta duas ideias opostas na MESMA afirmação e, mesmo assim, faz sentido. Isso é paradoxo. Eufemismo suaviza, hipérbole exagera, metonímia troca uma coisa pela outra.",
+ gancho:"Erro → verdade = paradoxo."},
+{tag:"“Homem Primata”, Titãs (Uel)",
+ texto:"I. O uso de paralelismos sugere ironicamente que, apesar dos avanços civilizatórios, a humanidade preserva os mesmos comportamentos primitivos.\nII. Os verbos no pretérito imperfeito (fazia, trabalhava, sabia, criava, destruía) indicam ações habituais e contínuas; já os verbos no pretérito perfeito (perdi, aprendi) marcam ações pontuais e concluídas.\nIII. A figura de linguagem em “o homem criava e também destruía” é a metonímia, pois existe uma relação de causalidade.\nIV. O uso da locução adverbial “até hoje em dia” indica tanto intensidade quanto modo, pois enfatiza a instabilidade e a exacerbação da selvageria humana.",
+ enun:"Assinale a alternativa correta.",
+ certa:"Somente as afirmativas I e II são corretas.",
+ erradas:["Somente as afirmativas I e IV são corretas.","Somente as afirmativas III e IV são corretas.","Somente as afirmativas I, II e III são corretas.","Somente as afirmativas II, III e IV são corretas."],
+ exp:"I ✔ ironia: o homem continua primitivo. II ✔ imperfeito = hábito; perfeito = ação concluída. III ✘ “criava × destruía” é ANTÍTESE, não metonímia. IV ✘ “até hoje em dia” indica TEMPO, não intensidade e modo.",
+ gancho:"As duas primeiras certas, as duas últimas erradas: I e II."},
+{tag:"Poema “Bem-vinda!”, de Mel Duarte",
+ enun:"Assinale a alternativa que apresenta uma correspondência correta entre os versos destacados e os recursos utilizados para evidenciar a dor expressa no poema.",
+ certa:"“Eram faíscas suas palavras que me queimavam em doses homeopáticas…” — conotação: o predicativo “faíscas” e a forma verbal “queimavam” estão em sentido figurado, enfatizando seu sofrimento.",
+ erradas:["“Até que um dia, me empurrou, me acuou (...) encurralada” — antítese: “empurrou”, “acuou” e “encurralada” potencializam de forma contraditória seu sofrimento.","“acreditando que o amor era isso, esse abismo (...)” — metonímia: o aposto “esse abismo”, referindo-se ao “amor”, expressa literalmente seu sofrimento.","“Precisei tirar forças (...) recolher meus pedaços” — pleonasmo: o complemento “meus pedaços” reforça o significado do verbo “recolher”.","“Meus olhos encheram de mar, eu desaguei” — paronímia: os verbos “encher” e “desaguar” são de significação próxima."],
+ exp:"Palavras não são faíscas de verdade e não queimam: é sentido figurado (conotação). As outras dão o nome errado: não há antítese (os verbos vão na mesma direção), “abismo” é figurado e não literal, “recolher pedaços” é metáfora e não pleonasmo, “encher/desaguar” não são parônimos.",
+ gancho:"Faíscas que queimam = conotação."},
+{tag:"“Recado pro bolsinho da camisa”, Lourenço Diaféria (Efomm)",
+ texto:"“Você corria saltando no reflexo do asfalto molhado, como bolinha de gude rolada na infância.”\n“Não deu tempo para perguntar teu nome. Tuas pernas finas tinham pressa.”",
+ enun:"Identifique as figuras de linguagem empregadas pelo autor nas passagens destacadas (na ordem).",
+ certa:"Comparação e metonímia.", erradas:["Metáfora e prosopopeia.","Antítese e eufemismo.","Sinestesia e hipérbole.","Personificação e símile."],
+ exp:"1º trecho: tem “COMO” → comparação. 2º trecho: quem tem pressa é o garoto, não as pernas; a parte está pelo todo → metonímia. Cuidado com “personificação e símile”: a ordem está trocada e não é personificação.",
+ gancho:"COMO = comparação. PERNAS = metonímia."},
+{tag:"“Tem gente com fome”, Solano Trindade (Uece)",
+ texto:"I. O trem configura a metáfora social, porque funciona como representação da situação difícil enfrentada pelo povo.\nII. O trem tem vozes e características humanas, apresentando a personificação para instruir a sociedade sobre a necessidade de alimentar os famintos.\nIII. A repetição exaustiva do refrão e os trechos pontuais imitam sons que devem provocar uma atitude do leitor.\nIV. O excesso demonstrado pelo autor caracteriza a hipérbole no exagero da situação, destoando da realidade social.",
+ enun:"Está correto o que se afirma em",
+ certa:"I, II e III apenas.", erradas:["II e IV apenas.","I, III e IV apenas.","I, II, III e IV."],
+ exp:"I ✔ o trem é metáfora do povo sofrido. II ✔ o trem “fala”: personificação. III ✔ a repetição imita o barulho do trem. IV ✘ diz que “destoa da realidade social”, mas a fome é REAL, o poema não exagera.",
+ gancho:"Só a IV está errada."},
+{tag:"Formação de palavras (Cfn)",
+ texto:"“O andar de um vulto tardo, raramente.”",
+ enun:"Indique, respectivamente, a classe e o processo de formação de palavras ocorrido em “O andar”.",
+ certa:"Substantivo – derivação imprópria.", erradas:["Verbo – derivação regressiva.","Verbo – derivação imprópria.","Substantivo – derivação regressiva.","Substantivo – composição por justaposição."],
+ exp:"Tem artigo na frente: “O andar”. O verbo virou substantivo sem mudar a forma, o que é derivação imprópria (mudança de classe).",
+ gancho:"Artigo + verbo = substantivo por derivação imprópria."},
+{tag:"Formação de palavras (Eear), O Cortiço",
+ texto:"“E todo aquele RETINTIM de ferramentas, e o MARTELAR da forja (...) como de uma aldeia ALARMADA (...)”",
+ enun:"As palavras em destaque são formadas, respectivamente, pelos processos de",
+ certa:"onomatopeia, derivação imprópria, derivação sufixal.",
+ erradas:["onomatopeia, derivação regressiva, derivação prefixal.","derivação prefixal, derivação sufixal, derivação parassintética.","derivação sufixal, derivação imprópria, derivação prefixal e sufixal."],
+ exp:"RETINTIM imita o som do metal → onomatopeia. “O MARTELAR”: verbo com artigo virou substantivo → derivação imprópria. ALARM+ADA ganhou sufixo → derivação sufixal.",
+ gancho:"Som → artigo → sufixo."},
+{tag:"Tirinha “esnobívora” (Utfpr)",
+ texto:"— Você sempre esnoba a comida e mesmo assim engorda!\n— Sou uma esnobívora.",
+ enun:"Considere a tirinha e assinale a alternativa correta.",
+ certa:"O item “esnobívora” é um exemplo de palavra formada por derivação sufixal.",
+ erradas:["Na tirinha, a palavra “esnobívora” é gerada a partir de um processo de derivação prefixal.","Um exemplo de neologismo presente na tirinha é a palavra “esnoba”.","O radical presente na palavra “esnobívora” é “-vora”.","O item “esnoba” é gerado pelo processo de derivação regressiva."],
+ exp:"ESNOB + ÍVORA (igual a carn-ívora): o acréscimo vem no fim, então é sufixal. O neologismo é “esnobívora”, não “esnoba” (que já existe). O radical é “esnob-”. Não tem prefixo.",
+ gancho:"Esnob + ívora = sufixo no fim."},
+{tag:"Formação de palavras (Eear)",
+ texto:"1. “Ia tomar sol, esquentar o corpo GIGANTESCO que agora se dobrava em dois...”\n2. “Gostava tanto de ver o FLORIR e o carregar do cacau...”\n3. “O rapaz avistou um vulto e, INCONSEQUENTEMENTE, soltou um grito...”",
+ enun:"Classifique, respectivamente, o processo de formação das palavras destacadas.",
+ certa:"sufixação - derivação imprópria - prefixação e sufixação",
+ erradas:["sufixação - derivação regressiva - parassíntese","prefixação - derivação regressiva - parassíntese","prefixação - derivação imprópria - prefixação e sufixação"],
+ exp:"GIGANT+ESCO → sufixação. “O FLORIR”: verbo com artigo virou substantivo → derivação imprópria. IN+CONSEQUENTE+MENTE → prefixação e sufixação. Não é parassíntese, porque “consequentemente” existe sozinha.",
+ gancho:"Mesmo padrão da questão do retintim: sufixo, artigo + verbo, prefixo + sufixo."}
+];
+
+const L = "abcde";
+let fila, idx, acertos, erros;
+const app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function iniciar(lista){ fila = shuffle(lista); idx = 0; acertos = 0; erros = []; mostrar(); }
+
+function mostrar(){
+  document.getElementById("prog").textContent = `Card ${idx+1} de ${fila.length} · ${acertos} certas`;
+  document.getElementById("barra").style.width = (idx/fila.length*100)+"%";
+  const c = fila[idx];
+  const alts = shuffle([c.certa, ...c.erradas]);
+  app.innerHTML = `<div class="card">
+    <span class="tag">${esc(c.tag)}</span>
+    ${c.texto?`<div class="texto">${esc(c.texto)}</div>`:""}
+    <div class="enun">${esc(c.enun)}</div>
+    ${alts.map((a,i)=>`<button class="alt" data-a="${i}"><b>${L[i]})</b>${esc(a)}</button>`).join("")}
+    <div class="exp" id="exp"></div>
+  </div>`;
+  app.querySelectorAll(".alt").forEach(btn => btn.onclick = () => responder(btn, alts, c));
+}
+
+function responder(btn, alts, c){
+  const escolhida = alts[+btn.dataset.a];
+  const ok = escolhida === c.certa;
+  app.querySelectorAll(".alt").forEach(b => { b.disabled = true; if (alts[+b.dataset.a] === c.certa) b.classList.add("ok"); });
+  if (!ok) { btn.classList.add("bad"); erros.push(c); } else acertos++;
+  const e = document.getElementById("exp");
+  e.innerHTML = `<div class="veredito ${ok?"ok":"bad"}">${ok?"✅ Acertou!":"❌ Errou"}</div>
+    <div class="resp">Resposta: ${esc(c.certa)}</div>
+    <p>${esc(c.exp)}</p>
+    <div class="gancho">🧠 ${esc(c.gancho)}</div>
+    <div class="btns"><button class="main" id="prox">${idx+1<fila.length?"Próximo card →":"Ver resultado"}</button></div>`;
+  e.classList.add("show");
+  document.getElementById("prox").onclick = () => { idx++; idx < fila.length ? mostrar() : fim(); };
+  document.getElementById("prox").scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function fim(){
+  document.getElementById("barra").style.width = "100%";
+  document.getElementById("prog").textContent = "Rodada concluída";
+  app.innerHTML = `<div class="card fim">
+    <div>Você acertou</div><div class="big">${acertos} / ${fila.length}</div>
+    ${erros.length ? `<div>Para rever:</div><ul class="lista">${erros.map(c=>`<li><b>${esc(c.tag)}</b>: ${esc(c.gancho)}</li>`).join("")}</ul>` : "<div>Gabaritou! 🎉 Faça mais uma rodada para fixar: as alternativas mudam de ordem.</div>"}
+    <div class="btns" style="justify-content:center">
+      ${erros.length?`<button class="main" id="rev">Refazer só as que errei</button>`:""}
+      <button class="${erros.length?"sec":"main"}" id="tudo">Nova rodada com tudo</button>
+    </div></div>`;
+  if (erros.length) document.getElementById("rev").onclick = () => iniciar(erros);
+  document.getElementById("tudo").onclick = () => iniciar(CARDS);
+}
+
+iniciar(CARDS);
+</script>
+</body>
+</html>
